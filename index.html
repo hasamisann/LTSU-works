@@ -208,10 +208,6 @@
       font-weight: 500;
     }
 
-    .meta-platform {
-      color: var(--text-muted);
-    }
-
     .meta-note {
       color: var(--text-muted);
     }
@@ -375,8 +371,7 @@
      * - order:    表示順（数値・任意）
      * - category: "DJ MIX" | "TRACKS" | "VST"
      * - title:    タイトル
-     * - platform: "YouTube" | "SoundCloud" | "Niconico" | "BOOTH" など
-     * - note:     プラットフォーム名の隣に表示する任意テキスト（ジャンル・BPM・形式など。空文字 "" なら非表示）
+     * - note:     任意テキスト（ジャンル・BPM・形式など。空文字 "" なら非表示）
      * - date:     公開日など（空文字 "" なら非表示）
      * - url:      リンク先URL
      * - embedUrl: インライン再生用のiframe URL（空文字 "" の場合は再生ボタンを表示せずリンクのみになります）
@@ -388,7 +383,6 @@
         order: 50,
         category: "DJ MIX",
         title: "J-Core/Alternative UK Hardcore DJ MIX 【音エモ vol.10】",
-        platform: "YouTube",
         note: "J-Core / Alt UK Hardcore",
         date: "2026-07-03",
         url: "https://youtu.be/VAYSm7E97bk",
@@ -398,7 +392,6 @@
         order: 10,
         category: "DJ MIX",
         title: "【Spped House/Hardcore】#戦利品ナイト アーカイブ No.014 - LTSU",
-        platform: "YouTube",
         note: "Speed House / J-Core / Happy Hardcore",
         date: "2025-10-18",
         url: "https://youtu.be/1J0EUAoi9To",
@@ -408,7 +401,6 @@
         order: 80,
         category: "DJ MIX",
         title: "LTSU - Midtempo / Drum and Bass DJ MIX #わくわくミックスカレンダー2025",
-        platform: "YouTube",
         note: "Midtempo / Drum and Bass",
         date: "2025-12-03",
         url: "https://youtu.be/idXzn9AVrzU",
@@ -420,7 +412,6 @@
         order: 40,
         category: "TRACKS",
         title: "スコーピオンガールの貴重な捕食シーン (LTSU Remix)",
-        platform: "Niconico",
         note: "Hardcore / Drum and Bass",
         date: "",
         url: "https://www.nicovideo.jp/watch/sm46697800",
@@ -430,7 +421,6 @@
         order: 20,
         category: "TRACKS",
         title: "星宮とと + muyu - あぁ、馬鹿みたいに音楽を。 (LTSU Remix)",
-        platform: "SoundCloud",
         note: "Liquid Drum and Bass",
         date: "",
         url: "https://on.soundcloud.com/3wA3JgfUFHRW63Uc61",
@@ -440,7 +430,6 @@
         order: 60,
         category: "TRACKS",
         title: "Station001",
-        platform: "SoundCloud",
         note: "Happy Hardcore",
         date: "",
         url: "https://on.soundcloud.com/Fks2cXFuPigMVSdJ4A",
@@ -450,7 +439,6 @@
         order: 70,
         category: "TRACKS",
         title: "Carbon",
-        platform: "SoundCloud",
         note: "Neurofunk",
         date: "",
         url: "https://on.soundcloud.com/RR1BtUvJysvpLumWvP",
@@ -462,7 +450,6 @@
         order: 30,
         category: "VST",
         title: "Next OXX",
-        platform: "",
         note: "OTT-Style Multiband Compressor",
         date: "",
         url: "https://booth.pm/ja/items/8416230",
@@ -592,7 +579,7 @@
         const row = document.createElement("div");
         row.className = "work-row";
 
-        // 左側：タイトルとメタ情報（プラットフォーム名のすぐ隣に note を表示）
+        // 左側：タイトルとメタ情報
         const main = document.createElement("div");
         main.className = "work-main";
 
@@ -609,10 +596,11 @@
         if (activeCategory === "ALL") {
           appendMetaPart(meta, item.category, "meta-category");
         }
-        appendMetaPart(meta, item.platform, "meta-platform");
         appendMetaPart(meta, item.note, "meta-note");
         appendMetaPart(meta, item.date, "meta-date");
-        main.appendChild(meta);
+        if (meta.childNodes.length > 0) {
+          main.appendChild(meta);
+        }
 
         // 右側：再生トグル（embedUrlがある場合のみ）と外部リンク
         const actions = document.createElement("div");
