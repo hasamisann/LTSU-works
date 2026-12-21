@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LTSU</title>
+  <meta name="description" content="LTSU — DJ MIX / Tracks / VST Plugins">
+
+  <!-- OGP / Twitter Card -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LTSU">
+  <meta property="og:description" content="DJ MIX / Tracks / VST Plugins">
+  <meta property="og:image" content="./assets/icon.webp">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" href="./assets/icon.webp" type="image/webp">
+
+  <!-- Google Fonts: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --text-subtle: #9ca3af;
+      --border: #e5e7eb;
+      --border-soft: #f3f4f6;
+      --accent: #3b82f6;
+      --accent-soft: #eff6ff;
+      --icon-bg: #dbeafe;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      font-family: "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 20px 72px;
+    }
+
+    /* ヘッダー：ファーストビューを圧迫しない1行構成 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+    }
+
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      background-color: var(--icon-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .social-links {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .social-links a {
+      transition: color 0.15s ease;
+    }
+
+    .social-links a:hover {
+      color: var(--accent);
+    }
+
+    /* カテゴリフィルター */
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 2px;
+      margin-bottom: -1px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* 作品一覧 */
+    .work-list {
+      list-style: none;
+    }
+
+    .work-item {
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .work-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    .work-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .work-title {
+      display: inline-block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.45;
+      word-break: break-word;
+      transition: color 0.15s ease;
+    }
+
+    .work-title:hover {
+      color: var(--accent);
+    }
+
+    .work-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meta-category {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .meta-platform {
+      color: var(--text-muted);
+    }
+
+    .meta-note {
+      color: var(--text-muted);
+    }
+
+    .meta-date {
+      color: var(--text-subtle);
+    }
+
+    .meta-sep {
+      color: var(--border);
+      user-select: none;
+    }
+
+    /* アクションボタン（インライン再生 / 外部リンク） */
+    .work-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .action-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* インライン埋め込みプレイヤー（クリック時のみ生成） */
+    .player-slot {
+      padding-bottom: 18px;
+    }
+
+    .player-frame {
+      width: 100%;
+      border: 1px solid var(--border);
+      background-color: #f9fafb;
+      overflow: hidden;
+    }
+
+    .player-frame--video {
+      aspect-ratio: 16 / 9;
+    }
+
+    .player-frame--audio {
+      height: 166px;
+    }
+
+    .player-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .empty-state {
+      padding: 32px 0;
+      font-size: 0.85rem;
+      color: var(--text-subtle);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px 16px 56px;
+      }
+
+      .header {
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-bottom: 14px;
+      }
+
+      .social-links {
+        gap: 12px;
+        font-size: 0.8rem;
+      }
+
+      .work-row {
+        align-items: flex-start;
+        padding: 14px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="profile">
+        <div class="avatar">
+          <img id="avatar-img" src="./assets/icon.webp" alt="LTSU">
+        </div>
+        <h1 class="name" id="artist-name">LTSU</h1>
+      </div>
+      <nav aria-label="外部リンク">
+        <ul class="social-links" id="social-links"></ul>
+      </nav>
+    </header>
+
+    <div class="filters" role="group" aria-label="カテゴリ絞り込み" id="filters"></div>
+
+    <main>
+      <ul class="work-list" id="work-list"></ul>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    /**
+     * プロフィール・外部リンク設定
+     */
+    const CONFIG = {
+      name: "LTSU",
+      avatarUrl: "./assets/icon.webp",
+      socials: [
+        { label: "X", url: "https://x.com/LTSU_n_nv" },
+        { label: "YouTube", url: "https://www.youtube.com/@LTSU_n_nv" },
+        { label: "SoundCloud", url: "https://soundcloud.com/LTSU_n_nv" }
+      ]
+    };
+
+    /**
+     * カテゴリ定義（フィルターボタンの表示順）
+     */
+    const CATEGORIES = [
+      { id: "ALL", label: "ALL" },
+      { id: "DJ MIX", label: "DJ MIX" },
+      { id: "TRACKS", label: "TRACKS" },
+      { id: "VST", label: "VST" }
+    ];
+
+    /**
+     * 作品データ一覧
+     *
+     * 【並び順の指定方法】
+     * - `order` の数値が小さいものほど上に表示されます（10, 20, 30... のように10刻みにしておくと途中挿入が楽です）。
+     * - `order` を省略した場合、または同じ数値の場合は、配列に書いた順番がそのまま使われます。
+     *
+     * 【各フィールド】
+     * - order:    表示順（数値・任意）
+     * - category: "DJ MIX" | "TRACKS" | "VST"
+     * - title:    タイトル
+     * - platform: "YouTube" | "SoundCloud" | "Niconico" | "BOOTH" など
+     * - note:     プラットフォーム名の隣に表示する任意テキスト（ジャンル・BPM・形式など。空文字 "" なら非表示）
+     * - date:     公開日など（空文字 "" なら非表示）
+     * - url:      リンク先URL
+     * - embedUrl: インライン再生用のiframe URL（空文字 "" の場合は再生ボタンを表示せずリンクのみになります）
+     *             ※ SoundCloudを埋め込みたい場合は、曲ページの「Share → Embed」内 iframe の src="..." を設定してください。
+     */
+    const PORTFOLIO_DATA = [
+      // --- DJ MIX ---
+      {
+        order: 50,
+        category: "DJ MIX",
+        title: "J-Core/Alternative UK Hardcore DJ MIX 【音エモ vol.10】",
+        platform: "YouTube",
+        note: "J-Core / Alt UK Hardcore",
+        date: "2026-07-03",
+        url: "https://youtu.be/VAYSm7E97bk",
+        embedUrl: "https://www.youtube.com/embed/VAYSm7E97bk"
+      },
+      {
+        order: 10,
+        category: "DJ MIX",
+        title: "【Spped House/Hardcore】#戦利品ナイト アーカイブ No.014 - LTSU",
+        platform: "YouTube",
+        note: "Speed House / J-Core / Happy Hardcore",
+        date: "2025-10-18",
+        url: "https://youtu.be/1J0EUAoi9To",
+        embedUrl: "https://www.youtube.com/embed/1J0EUAoi9To"
+      },
+      {
+        order: 80,
+        category: "DJ MIX",
+        title: "LTSU - Midtempo / Drum and Bass DJ MIX #わくわくミックスカレンダー2025",
+        platform: "YouTube",
+        note: "Midtempo / Drum and Bass",
+        date: "2025-12-03",
+        url: "https://youtu.be/idXzn9AVrzU",
+        embedUrl: "https://www.youtube.com/embed/idXzn9AVrzU"
+      },
+
+      // --- TRACKS ---
+      {
+        order: 40,
+        category: "TRACKS",
+        title: "スコーピオンガールの貴重な捕食シーン (LTSU Remix)",
+        platform: "Niconico",
+        note: "Hardcore / Drum and Bass",
+        date: "",
+        url: "https://www.nicovideo.jp/watch/sm46697800",
+        embedUrl: "https://embed.nicovideo.jp/watch/sm46697800"
+      },
+      {
+        order: 20,
+        category: "TRACKS",
+        title: "星宮とと + muyu - あぁ、馬鹿みたいに音楽を。 (LTSU Remix)",
+        platform: "SoundCloud",
+        note: "Liquid Drum and Bass",
+        date: "",
+        url: "https://on.soundcloud.com/3wA3JgfUFHRW63Uc61",
+        embedUrl: "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2175294894&color=%23bad2fa&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
+      },
+      {
+        order: 60,
+        category: "TRACKS",
+        title: "Station001",
+        platform: "SoundCloud",
+        note: "Happy Hardcore",
+        date: "",
+        url: "https://on.soundcloud.com/Fks2cXFuPigMVSdJ4A",
+        embedUrl: "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2431315179&color=%23bad2fa&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
+      },
+      {
+        order: 70,
+        category: "TRACKS",
+        title: "Carbon",
+        platform: "SoundCloud",
+        note: "Neurofunk",
+        date: "",
+        url: "https://on.soundcloud.com/RR1BtUvJysvpLumWvP",
+        embedUrl: "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2088804219&color=%23bad2fa&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
+      },
+
+      // --- VST ---
+      {
+        order: 30,
+        category: "VST",
+        title: "Next OXX",
+        platform: "",
+        note: "OTT-Style Multiband Compressor",
+        date: "",
+        url: "https://booth.pm/ja/items/8416230",
+        embedUrl: ""
+      }
+    ];
+
+    // --- アプリ状態 ---
+    let activeCategory = "ALL";
+    let openedItemKey = null;
+
+    // --- ヘッダー初期化 ---
+    function initHeader() {
+      document.title = CONFIG.name;
+      document.getElementById("artist-name").textContent = CONFIG.name;
+
+      const avatarImg = document.getElementById("avatar-img");
+      avatarImg.src = CONFIG.avatarUrl;
+      avatarImg.alt = CONFIG.name;
+      avatarImg.addEventListener("error", () => {
+        avatarImg.style.display = "none";
+      });
+
+      const socialList = document.getElementById("social-links");
+      socialList.innerHTML = "";
+      CONFIG.socials.forEach((social) => {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = social.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = social.label;
+        li.appendChild(a);
+        socialList.appendChild(li);
+      });
+    }
+
+    // --- フィルター描画 ---
+    function renderFilters() {
+      const container = document.getElementById("filters");
+      container.innerHTML = "";
+
+      CATEGORIES.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn";
+        btn.textContent = cat.label;
+        btn.setAttribute("aria-pressed", String(cat.id === activeCategory));
+
+        btn.addEventListener("click", () => {
+          if (activeCategory === cat.id) return;
+          activeCategory = cat.id;
+          openedItemKey = null;
+          renderFilters();
+          renderWorks();
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    // --- メタ情報要素のヘルパー ---
+    function appendMetaPart(parent, text, className) {
+      if (!text) return;
+      if (parent.childNodes.length > 0) {
+        const sep = document.createElement("span");
+        sep.className = "meta-sep";
+        sep.setAttribute("aria-hidden", "true");
+        sep.textContent = "/";
+        parent.appendChild(sep);
+      }
+      const span = document.createElement("span");
+      span.className = className;
+      span.textContent = text;
+      parent.appendChild(span);
+    }
+
+    // --- インライン埋め込みプレイヤー生成 ---
+    function createPlayerElement(item) {
+      const slot = document.createElement("div");
+      slot.className = "player-slot";
+
+      const isAudioEmbed = item.embedUrl.includes("soundcloud.com");
+      const frame = document.createElement("div");
+      frame.className = `player-frame ${isAudioEmbed ? "player-frame--audio" : "player-frame--video"}`;
+
+      const iframe = document.createElement("iframe");
+      iframe.src = item.embedUrl;
+      iframe.title = item.title;
+      iframe.loading = "lazy";
+      iframe.allow = "autoplay; encrypted-media; picture-in-picture";
+      iframe.allowFullscreen = true;
+
+      frame.appendChild(iframe);
+      slot.appendChild(frame);
+      return slot;
+    }
+
+    // --- 作品一覧描画 ---
+    function renderWorks() {
+      const listEl = document.getElementById("work-list");
+      listEl.innerHTML = "";
+
+      // order 昇順で安定ソート（同値・未指定は配列の記述順を維持）
+      const sortedItems = PORTFOLIO_DATA
+        .map((item, index) => ({ item, index, key: `${index}:${item.url}` }))
+        .filter(({ item }) => activeCategory === "ALL" || item.category === activeCategory)
+        .sort((a, b) => {
+          const orderA = typeof a.item.order === "number" ? a.item.order : Number.MAX_SAFE_INTEGER;
+          const orderB = typeof b.item.order === "number" ? b.item.order : Number.MAX_SAFE_INTEGER;
+          if (orderA !== orderB) return orderA - orderB;
+          return a.index - b.index;
+        });
+
+      if (sortedItems.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty-state";
+        empty.textContent = "作品がありません。";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      sortedItems.forEach(({ item, key }) => {
+        const li = document.createElement("li");
+        li.className = "work-item";
+
+        const row = document.createElement("div");
+        row.className = "work-row";
+
+        // 左側：タイトルとメタ情報（プラットフォーム名のすぐ隣に note を表示）
+        const main = document.createElement("div");
+        main.className = "work-main";
+
+        const titleLink = document.createElement("a");
+        titleLink.className = "work-title";
+        titleLink.href = item.url;
+        titleLink.target = "_blank";
+        titleLink.rel = "noopener noreferrer";
+        titleLink.textContent = item.title;
+        main.appendChild(titleLink);
+
+        const meta = document.createElement("div");
+        meta.className = "work-meta";
+        if (activeCategory === "ALL") {
+          appendMetaPart(meta, item.category, "meta-category");
+        }
+        appendMetaPart(meta, item.platform, "meta-platform");
+        appendMetaPart(meta, item.note, "meta-note");
+        appendMetaPart(meta, item.date, "meta-date");
+        main.appendChild(meta);
+
+        // 右側：再生トグル（embedUrlがある場合のみ）と外部リンク
+        const actions = document.createElement("div");
+        actions.className = "work-actions";
+
+        const isOpened = openedItemKey === key;
+
+        if (item.embedUrl) {
+          const playBtn = document.createElement("button");
+          playBtn.type = "button";
+          playBtn.className = "action-btn";
+          playBtn.textContent = isOpened ? "×" : "▶";
+          playBtn.setAttribute("aria-expanded", String(isOpened));
+          playBtn.setAttribute("aria-label", isOpened ? "プレイヤーを閉じる" : `${item.title} を再生`);
+
+          playBtn.addEventListener("click", () => {
+            openedItemKey = isOpened ? null : key;
+            renderWorks();
+          });
+          actions.appendChild(playBtn);
+        }
+
+        const extLink = document.createElement("a");
+        extLink.className = "action-btn";
+        extLink.href = item.url;
+        extLink.target = "_blank";
+        extLink.rel = "noopener noreferrer";
+        extLink.textContent = "↗";
+        extLink.setAttribute("aria-label", `${item.title} を外部サイトで開く`);
+        actions.appendChild(extLink);
+
+        row.appendChild(main);
+        row.appendChild(actions);
+        li.appendChild(row);
+
+        // 展開中のみ iframe を DOM にマウント（閉じると破棄され再生停止）
+        if (isOpened && item.embedUrl) {
+          li.appendChild(createPlayerElement(item));
+        }
+
+        listEl.appendChild(li);
+      });
+    }
+
+    // --- 起動 ---
+    initHeader();
+    renderFilters();
+    renderWorks();
+  </script>
+</body>
+</html>
